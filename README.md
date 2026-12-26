@@ -235,8 +235,8 @@ Color pairs (`foreground.background`) work in 8-colors mode for simple coloring,
 
 * Color a make output, line numbers in yellow, errors in bold red, warning in magenta, pragma in green and C++ file base names in cyan:
   `make 2>&1 | colout ':([0-9]+):[0-9]*' yellow normal | colout error | colout warning magenta | colout pragma green normal | colout '/(\w+)*\.(h|cpp)' cyan normal`
-  Or using themes:
-  `make 2>&1 | colout -t cmake | colout -t g++`
+  Use the `make` theme for Makefile builds and `ninja` for Ninja builds. Both extend the `cmake` theme.
+  `make 2>&1 | colout -t make | colout -t g++`
 
 * Color each word in the head of auth.log with a rainbow color map, starting a new colormap at each new line (the
   beginning of the command is just bash magic to repeat the string "(\\w+)\\W+":
@@ -265,13 +265,13 @@ Color pairs (`foreground.background`) work in 8-colors mode for simple coloring,
 ### Bash alias
 
 The following bash function color the output of any command with the
-cmake and g++ themes:
+make and g++ themes:
 
 ```bash
 function cm()
 {
     set -o pipefail
-    $@ 2>&1  | colout -t cmake | colout -t g++
+    $@ 2>&1  | colout -t make | colout -t g++
 }
 ```
 
@@ -355,8 +355,8 @@ With the context dictionary at hand, you have access to the internal configurati
 can thus change colormaps for special keywords, the scale, even the available colors, styles or
 themes.
 
-See the cmake them for how to modify an existing colormap if (and only if) the user didn't ask for an alternative one.
-See the ninja theme for how to extend an existing theme with more regexps and a different configuration.
+See the cmake theme for how to modify an existing colormap if (and only if) the user didn't ask for an alternative one.
+See the make and ninja themes for how to extend an existing theme with more regexps and a different configuration.
 See the gcc theme for an example of how to use the localization of existing softwares to build translated regexp.
 
 

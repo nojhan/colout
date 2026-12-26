@@ -5,8 +5,6 @@ def theme(context):
     performing="cyan"
     #  actions performed in green
     performed="green"
-    #  actions taking an unknown time
-    untimed="blue"
 
     # If the user do not ask for his own colormap
     if not context["user_defined_colormaps"]:
@@ -31,10 +29,6 @@ def theme(context):
         # Scan
         [ "^(Scanning dependencies of target)(.*)$",
           performing, "normal,bold" ],
-        # Link (make)
-        # [ "^(Linking .* )(library|executable) (.*/)*(.+(\.[aso]+)*)$",
-        [ "^(Linking .* )(library|executable) (.*)$",
-          untimed, "normal,normal,bold" ],
         # [percent] Creating something
         [ r"^\[\s*[0-9/]+%?\]\s(.*Creating.*)$",
           performing, "normal" ],
@@ -47,9 +41,4 @@ def theme(context):
         # [percent] Generating
         [ r"^\[\s*[0-9/]+%?\]\s(Generating)(\s+.*)$",
             performing, "normal,bold"],
-        # make errors
-        [ r"make\[[0-9]+\].*", "yellow"],
-        [ r"(make: \*\*\* \[.+\] )(.* [0-9]+)", "red", "normal,bold"],
-        # progress percentage (make)
-        [ r"^(\[\s*[0-9]+%\])","Scale" ]
     ]

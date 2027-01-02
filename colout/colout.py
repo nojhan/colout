@@ -115,11 +115,18 @@ class MixedModes(Exception):
 # Ressource parsing helpers
 ###############################################################################
 
-def make_colormap( colors, sep_list = context["sep_list"] ):
+def make_colormap( colors, sep_list = context["sep_list"], sep_pair=context["sep_pair"] ):
     cmap = colors.split(sep_list)
 
     # Check unicity of mode.
-    modes = [mode(c) for c in cmap]
+    modes = []
+    for entry in cmap:
+        if sep_pair and sep_pair in entry:
+            foreground, _, background = entry.partition(sep_pair)
+            if foreground not in context["colors"] or background not in context["backgrounds"]:
+                raise UnknownColor(entry)
+            entry = foreground
+        modes.append(mode(entry))
     if len(uniq(modes)) > 1:
         # Format a list of color:mode, for error display.
         raise MixedModes(", ".join(["%s:%s" % cm for cm in zip(cmap,modes)]))
@@ -474,21 +481,14 @@ def color_hash( name, text ):
 
 
 def color_map(name):
-    global context
-    # current color
-    color = context["colormaps"][name][ context["colormap_idx"] ]
-
-    m = mode(color)
-    if m == 8:
-        color_code = str(30 + context["colors"][color])
+    color = context["colormaps"][name][context["colormap_idx"]]
+    foreground = str(color).partition(context["sep_pair"] or ".")[0]
+    if mode(foreground) == 8:
+        color_code = str(30 + context["colors"][foreground])
     else:
-        color_nb = int(color)
-        assert( 0 <= color_nb <= 255 )
-        color_code = str(color_nb)
-
+        color_code = str(int(foreground))
     context["colormap_idx"] = next_in_map(name)
-
-    return color,color_code
+    return color, color_code
 
 
 def color_lexer( name, style, text ):
@@ -578,10 +578,11 @@ def colorin(text, color="red", style="normal", sep_pair=context["sep_pair"]):
     elif color.lower() == "hash":
         color_code = color_hash( color, text )
 
-    # The user can change the "colormap" variable to its favorite one before calling colorin.
     elif color == "colormap":
-        # "default" should have been set to the user-defined colormap.
-        color,color_code = color_map("default")
+        color, color_code = color_map("default")
+        sep = context["sep_pair"] or "."
+        if isinstance(color, str) and sep in color:
+            color, background = color.split(sep)
 
     # Registered colormaps should be tested after special colors,
     # because special tags are also registered as colormaps,
@@ -1034,7 +1035,7 @@ def main():
         # Default color maps
         if default_colormap:
             if default_colormap not in context["colormaps"]:
-                cmap = make_colormap(default_colormap,context["sep_list"])
+                cmap = make_colormap(default_colormap, context["sep_list"], sep_pair=None)
 
             elif default_colormap in context["colormaps"]:
                 cmap = context["colormaps"][default_colormap]
@@ -1043,8 +1044,9 @@ def main():
 
         # explicit color map
         if as_colormap is True and color not in context["colormaps"]:
-            context["colormaps"]["Default"] = make_colormap(color,context["sep_list"])  # replace the colormap by the given colors
-            context["colormaps"]["default"] = make_colormap(color,context["sep_list"])  # replace the colormap by the given colors
+            cmap = make_colormap(color, context["sep_list"], context["sep_pair"])
+            context["colormaps"]["Default"] = cmap
+            context["colormaps"]["default"] = cmap[:]
             color = "colormap"  # use the keyword to switch to colormap instead of list of colors
             logging.debug("used-defined default colormap: %s" % context["sep_list"].join(context["colormaps"]["Default"]) )
 
